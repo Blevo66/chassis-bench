@@ -50,7 +50,8 @@ static const uint32_t OTA_HOLD_MS = 2000;
 
 // ---- Sleep + shake to wake (see sleep.h) ------------------------------------------
 // No bike power -> runs on the LiPo, then sleeps. Shake the bike to wake it and see the dash.
-#define SLEEP_ENABLE 1
+#define SLEEP_ENABLE 1   // 0 = never sleeps: stays on (on the LiPo) until it goes flat
+#define SHAKE_WAKE 1     // 0 = sleeps, but only bike power wakes it (no shake to wake)
 static const uint32_t SLEEP_AFTER_S  = 60;    // bike power gone this long -> sleep
 static const uint32_t SHAKE_AWAKE_S  = 30;    // woken by a shake: stays on this long (buttons/touch restart it)
 static const uint8_t  SHAKE_THRESHOLD_MG = 200; // how hard a shake wakes it, 1-255 mg (guess: raise if it wakes in the wind)

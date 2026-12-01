@@ -106,7 +106,7 @@ static void allOutputsOff() {
     Serial.println("Asleep too long: power chip off");
     axpPowerOff();
   }
-  if (imuWakeOnMotion()) {
+  if (SHAKE_WAKE && imuWakeOnMotion()) {
     pinMode(IMU_INT_PIN, INPUT);
     int lvl = digitalRead(IMU_INT_PIN);            // wake on the pin flipping from where it is now
     esp_sleep_enable_ext0_wakeup(IMU_INT_PIN, lvl ? 0 : 1);
