@@ -39,6 +39,15 @@ static const uint32_t PASS_FLASH_MS = 400;  // LIGHTS tap: how long the high bea
 static const uint32_t LIGHTS_OFF_MS = 3000; // LIGHTS hold this long: headlight on (low) / off
 static const uint32_t TRIP_RESET_MS = 3000; // MODE hold this long on the TRIP page: reset trip A
 
+// ---- Wi-Fi firmware updates (see ota.h) ------------------------------------------
+// Hold MODE (or a finger on the screen) for ~2 s while switching on = UPDATE MODE.
+// Wi-Fi is ONLY on in update mode; riding, it stays off.
+// Needs Tools > Partition Scheme > "16M Flash (3MB APP/9.9MB FATFS)" (has OTA space).
+#define OTA_ENABLE 1
+#define OTA_SSID "XL-DASH"
+#define OTA_PASSWORD "changeme125"   // 8+ characters. Change it: this file is in a public repo.
+static const uint32_t OTA_HOLD_MS = 2000;
+
 // ---- Outputs ------------------------------------------------------------------
 // 1 = through a PCA9685 output chip in the dumb box (8-pin link: 5V, GND, SDA, SCL, RPM, brake).
 //     PCA channel 0..7 -> MOSFET board IN1..IN8. Address 0x40 (all A0-A5 pads open).

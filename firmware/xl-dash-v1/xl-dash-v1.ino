@@ -7,7 +7,9 @@
 //  Libraries: GFX Library for Arduino 1.5.5, TCA9554 0.1.2.
 //
 //  Tabs: config.h = settings + pins (start here), dash.h = the code,
-//  fonts.h = smooth fonts (generated, don't edit).
+//  fonts.h = smooth fonts (generated, don't edit), ota.h = update mode.
+//  Partition Scheme: "16M Flash (3MB APP/9.9MB FATFS)" (needed for Wi-Fi updates).
+//  UPDATE MODE: hold MODE (or the screen) while switching on -> new firmware over Wi-Fi.
 //
 //  Buttons (left controller):
 //    IND L / IND R  tap = on / cancel     hold = hazards on / off

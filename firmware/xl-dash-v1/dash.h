@@ -1182,6 +1182,8 @@ static int pollGesture() {   // returns -1 / +1 for a page change, 0 for none
   return 0;
 }
 
+#include "ota.h"   // UPDATE MODE: firmware over Wi-Fi (hold MODE at power-up)
+
 // ------------------------------------------------------------------ setup / loop
 static void fail(const char *msg) {
   Serial.println(msg);
@@ -1239,6 +1241,7 @@ void dashSetup() {
 #if OUTPUTS_VIA_PCA9685
   pcaFind();
 #endif
+  otaCheckAtBoot();   // MODE held at power-up? -> update mode (never returns)
 #if DEMO_MODE
   phase = BOOT_SWEEP;
 #else
