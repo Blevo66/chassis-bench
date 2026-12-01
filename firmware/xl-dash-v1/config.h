@@ -48,6 +48,17 @@ static const uint32_t TRIP_RESET_MS = 3000; // MODE hold this long on the TRIP p
 #define OTA_PASSWORD "changeme125"   // 8+ characters. Change it: this file is in a public repo.
 static const uint32_t OTA_HOLD_MS = 2000;
 
+// ---- Sleep + shake to wake (see sleep.h) ------------------------------------------
+// No bike power -> runs on the LiPo, then sleeps. Shake the bike to wake it and see the dash.
+#define SLEEP_ENABLE 1
+static const uint32_t SLEEP_AFTER_S  = 60;    // bike power gone this long -> sleep
+static const uint32_t SHAKE_AWAKE_S  = 30;    // woken by a shake: stays on this long (buttons/touch restart it)
+static const uint8_t  SHAKE_THRESHOLD_MG = 200; // how hard a shake wakes it, 1-255 mg (guess: raise if it wakes in the wind)
+static const uint32_t SLEEP_POLL_S   = 30;    // backup check for bike power while asleep
+static const uint32_t POWER_OFF_AFTER_H = 0;  // asleep this many hours -> everything off (saves the LiPo).
+                                              // 0 = never. Test it on the bench first: after power-off only
+                                              // bike power or the board's PWR button turns it back on (guess).
+
 // ---- Outputs ------------------------------------------------------------------
 // 1 = through a PCA9685 output chip in the dumb box (8-pin link: 5V, GND, SDA, SCL, RPM, brake).
 //     PCA channel 0..7 -> MOSFET board IN1..IN8. Address 0x40 (all A0-A5 pads open).

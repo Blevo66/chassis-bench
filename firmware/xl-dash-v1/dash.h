@@ -1183,6 +1183,7 @@ static int pollGesture() {   // returns -1 / +1 for a page change, 0 for none
 }
 
 #include "ota.h"   // UPDATE MODE: firmware over Wi-Fi (hold MODE at power-up)
+#include "sleep.h" // SLEEP + SHAKE TO WAKE when the bike power is off
 
 // ------------------------------------------------------------------ setup / loop
 static void fail(const char *msg) {
@@ -1201,6 +1202,9 @@ static uint32_t lastMs = 0, fpsT0 = 0, framesSent = 0, drawUs = 0, sendUs = 0;
 
 void dashSetup() {
   Serial.begin(115200);
+#if !DEMO_MODE
+  sleepEarlyCheck();   // woken only to check bike power? -> straight back to sleep
+#endif
   // outputs first, all off, so nothing twitches while the screen starts
 #if !OUTPUTS_VIA_PCA9685
   for (int i = 0; i < 8; i++) if (PIN_OUT[i] >= 0) { pinMode(PIN_OUT[i], OUTPUT); digitalWrite(PIN_OUT[i], OUT_ACTIVE_HIGH ? LOW : HIGH); }
@@ -1273,6 +1277,9 @@ void dashLoop() {
   int g = pollGesture();
   if (pendingPage) { g = pendingPage; pendingPage = 0; }
   if (!touchOk && now - lastAutoPage > 10000) { g = +1; lastAutoPage = now; }
+#if !DEMO_MODE
+  sleepTick(g != 0);
+#endif
   if (g) { changePage(g); lastMs = millis(); return; }
 
 #if DEMO_MODE
