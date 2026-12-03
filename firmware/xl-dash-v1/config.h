@@ -61,11 +61,17 @@ static const uint32_t POWER_OFF_AFTER_H = 0;  // asleep this many hours -> every
                                               // bike power or the board's PWR button turns it back on (guess).
 
 // ---- Outputs ------------------------------------------------------------------
-// 1 = through a PCA9685 output chip in the dumb box (8-pin link: 5V, GND, SDA, SCL, RPM, brake).
-//     PCA channel 0..7 -> MOSFET board IN1..IN8. Address 0x40 (all A0-A5 pads open).
+// Which chip in the dumb box drives the MOSFET board's IN1..IN8:
+// 2 = a 2nd MCP23017 board (same as the left controller's). On/off only, NO dimming:
+//     tail is full on, DRL is full on. Port A pins PA0..PA7 -> IN1..IN8.
+//     Set its address pads to OUT_MCP_ADDR (0x26), NOT 0x27 (that's the controller).
+//     Brake sensing: wire the brake opto to the BRAKE LIGHT wire only (not the tail).
+// 1 = a PCA9685 board: dims the tail (TAIL_DUTY) and DRL. Address 0x40 (all pads open).
 // 0 = straight from the screen's GPIO pins in PIN_OUT below (needs 8 spare pins + 8 more wires).
-#define OUTPUTS_VIA_PCA9685 1
+#define OUTPUT_CHIP 2
+#define OUT_MCP_ADDR 0x26
 #define PCA9685_ADDR 0x40
+#define OUTPUTS_VIA_PCA9685 (OUTPUT_CHIP != 0)   // (internal: "outputs via an I2C chip")
 // GPIO -> MOSFET board IN1..IN8 (only used when OUTPUTS_VIA_PCA9685 is 0; jumpers on H: HIGH = on)
 //                               OUT1 OUT2 OUT3 OUT4 OUT5 OUT6 OUT7 OUT8
 static const int PIN_OUT[8]  = {  38,  39,  40,  41,  42,  45,  46,  47 };

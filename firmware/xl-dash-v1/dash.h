@@ -434,6 +434,9 @@ static int i2cRead(uint8_t addr, uint8_t reg) {          // -1 if the chip didn'
 static void mcpFind() {
   S.mcpAddr = -1;
   for (int a = 0x21; a <= 0x27; a++) {
+#if OUTPUT_CHIP == 2
+    if (a == OUT_MCP_ADDR) continue;                         // that one's the output chip
+#endif
     if (i2cWrite(a, 0x00, 0xFF) && i2cWrite(a, 0x0C, 0xFF)) {   // IODIRA = inputs, GPPUA = pull-ups
       int v = i2cRead(a, 0x00);
       if (v == 0xFF) { S.mcpAddr = a; break; }
@@ -538,6 +541,29 @@ static void handleButtons() {
 // chip's special bits so there's no flicker. Only channels that changed are rewritten.
 static int pcaAddr = -1;
 static int pcaLast[8];
+#if OUTPUT_CHIP == 2
+// 2nd MCP23017 as the output chip: port A = outputs, one byte holds all 8. On/off only.
+static int mcpOutLast = -1;
+static void pcaFind() {
+  pcaAddr = -1;
+  int a = OUT_MCP_ADDR;
+  uint8_t idle = OUT_ACTIVE_HIGH ? 0x00 : 0xFF;
+  if (!i2cWrite(a, 0x14, idle) || !i2cWrite(a, 0x00, 0x00)) {   // OLATA = all off, then IODIRA = outputs
+    Serial.printf("Output chip (MCP23017) not found at 0x%02X\n", a); return;
+  }
+  pcaAddr = a; mcpOutLast = idle;
+  Serial.printf("Output chip (MCP23017) found at 0x%02X\n", a);
+}
+static void pcaSet(int ch, float duty) {        // duty already flipped for active-low boards
+  if (pcaAddr < 0) return;
+  bool on = OUT_ACTIVE_HIGH ? duty > 0.0f : duty < 1.0f;      // any dimmed level = full on
+  bool high = OUT_ACTIVE_HIGH ? on : !on;
+  int v = high ? (mcpOutLast | (1 << ch)) : (mcpOutLast & ~(1 << ch));
+  if (v == mcpOutLast) return;
+  if (!i2cWrite(pcaAddr, 0x14, (uint8_t)v)) { pcaAddr = -1; return; }   // box unplugged? look again later
+  mcpOutLast = v;
+}
+#else
 static void pcaFind() {
   pcaAddr = -1;
   int a = PCA9685_ADDR;
@@ -564,6 +590,7 @@ static void pcaSet(int ch, float duty) {
   if (Wire.endTransmission() != 0) { pcaAddr = -1; return; }   // box unplugged? look again later
   pcaLast[ch] = v;
 }
+#endif
 
 static bool flashPhase() { return (millis() % FLASH_PERIOD_MS) < FLASH_PERIOD_MS / 2; }
 static void writeOutputs() {
@@ -599,6 +626,13 @@ static void writeOutputs() {
 // Brake: the opto sees lamp - at earth. Tail PWM pulls it low only TAIL_DUTY of the time,
 // the brake switch holds it low, so brake = LOW for a whole PWM period.
 static void readBrake() {
+#if OUTPUT_CHIP == 2
+  // no tail PWM: the opto is on the brake light wire only, so just debounce it
+  static uint8_t lowCount = 0;
+  if (digitalRead(PIN_BRAKE) == LOW) { if (lowCount < 3) lowCount++; } else lowCount = 0;
+  S.brake = lowCount >= 3;
+  return;
+#endif
   const uint32_t stepUs = (1300000UL / TAIL_PWM_HZ) / 16;
   for (int i = 0; i < 16; i++) {
     if (digitalRead(PIN_BRAKE) != LOW) { S.brake = false; return; }
