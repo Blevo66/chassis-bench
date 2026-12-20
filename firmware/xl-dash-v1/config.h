@@ -60,6 +60,9 @@ static const uint32_t POWER_OFF_AFTER_H = 0;  // asleep this many hours -> every
                                               // 0 = never. Test it on the bench first: after power-off only
                                               // bike power or the board's PWR button turns it back on (guess).
 
+// Boot: wait up to this long for the serial monitor so the startup messages aren't lost (0 = don't wait).
+#define BOOT_SERIAL_WAIT_MS 3000
+
 // ---- Outputs ------------------------------------------------------------------
 // Which chip in the dumb box drives the MOSFET board's IN1..IN8:
 // 2 = a 2nd MCP23017 board (same as the left controller's). On/off only, NO dimming:

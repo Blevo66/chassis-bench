@@ -6,6 +6,7 @@
 #include <math.h>
 #include <string.h>
 #include <esp_heap_caps.h>
+#include <esp_log.h>
 #include <Arduino_GFX_Library.h>
 #include "TCA9554.h"
 #include "config.h"
@@ -1236,6 +1237,10 @@ static uint32_t lastMs = 0, fpsT0 = 0, framesSent = 0, drawUs = 0, sendUs = 0;
 
 void dashSetup() {
   Serial.begin(115200);
+#if BOOT_SERIAL_WAIT_MS > 0
+  { uint32_t t0 = millis(); while (!Serial && millis() - t0 < BOOT_SERIAL_WAIT_MS) delay(10); }   // let the monitor catch boot
+#endif
+  esp_log_level_set("i2c.master", ESP_LOG_NONE);   // hush "unexpected nack": empty addresses are normal while searching
 #if !DEMO_MODE
   sleepEarlyCheck();   // woken only to check bike power? -> straight back to sleep
 #endif
@@ -1254,6 +1259,9 @@ void dashSetup() {
 
   Wire.begin(PIN_SDA, PIN_SCL);
   Wire.setClock(I2C_HZ);
+  Serial.print("I2C scan:");
+  { int n = 0; for (int a = 0x08; a < 0x78; a++) { Wire.beginTransmission(a); if (Wire.endTransmission() == 0) { Serial.printf(" 0x%02X", a); n++; } }
+    Serial.printf("  (%d found; expect 0x20 0x25 0x27 0x34 0x38 0x51 0x6B)\n", n); }
   TCA.begin();
   TCA.pinMode1(1, OUTPUT);
   TCA.write1(1, 1); delay(10); TCA.write1(1, 0); delay(10); TCA.write1(1, 1); delay(200);   // screen reset
