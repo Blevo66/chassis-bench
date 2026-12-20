@@ -16,7 +16,9 @@
 //   - Hold MODE for SHUTDOWN_HOLD_MS -> shuts down even with power plugged in (screen off,
 //     the power chip keeps charging the LiPo on its own). It stays off while that power
 //     stays plugged in. A shake wakes it for SHAKE_AWAKE_S (press any button then to keep
-//     it on properly); unplugging the power and plugging it back in turns it on as normal.
+//     it on properly). Pressing reset, power-cycling the board (unplug power AND LiPo, or
+//     the PWR button) also turns it on. Just unplugging USB/bike power for under ~35 s
+//     isn't seen while it's on the LiPo (it only checks every SLEEP_POLL_S).
 //
 //  Hardware (from Waveshare's schematic, read as a netlist, so not 100% certain):
 //   motion sensor QMI8658 at I2C 0x6B, its INT1 pin -> ESP32 GPIO0.
@@ -134,6 +136,7 @@ static void sleepEarlyCheck() {
     if (manualOff) goToSleep(true);                // shut down with MODE and still plugged in: stay off
   }
   wokeByShake = (why == ESP_SLEEP_WAKEUP_EXT0);
+  if (!wokeByShake) manualOff = false;             // reset button / power-up / upload = a proper switch-on
   sleptS = 0;
   if (imuOk) imuReset();                           // put INT1 back to normal (GPIO0 is also the BOOT pin)
   lastActivityMs = millis();
