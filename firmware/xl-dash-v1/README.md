@@ -31,7 +31,7 @@ The button chip is searched for at 0x21-0x27 (0x20 is the screen board's own chi
 Compiles and runs on a PC with stand-in headers (`tools/host-preview`, pictures in `previews/`). The ESP32 build is untested; the demo built from the same engine has run on the real board.
 
 ## Outputs: dumb box with a PCA9685 (default)
-`OUTPUT_CHIP` in `config.h` (2 = a second MCP23017 board at 0x26, on/off only, no dimming; 1 = PCA9685). With the PCA9685 (`OUTPUT_CHIP 1`): the 8 outputs go through a PCA9685 "16-channel PWM
+`OUTPUT_CHIP` in `config.h` (2 = a second MCP23017 board at 0x25 (A1 pad bridged), on/off only, no dimming; 1 = PCA9685). With the PCA9685 (`OUTPUT_CHIP 1`): the 8 outputs go through a PCA9685 "16-channel PWM
 servo driver" breakout in the dumb box (address 0x40, pads untouched), on the same I2C wires as
 the left controller. Channels 0..7 -> MOSFET board IN1..IN8 (OUT1 IND L, 2 IND R, 3 LOW,
 4 HIGH, 5 HORN, 6 USB, 7 DRL, 8 TAIL), its GND to GND, its VCC to 5V. Leave the servo V+ empty.

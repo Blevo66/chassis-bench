@@ -19,7 +19,7 @@
 //                   DRL (OUT7) always on: full with headlight off, dimmed with it on
 //    MODE           tap = spare  hold = next page  (TRIP page: hold 3 s = reset trip A)
 //  Swipe the screen (or tap) to change page too. Pages: RIDE, TRIP, SYSTEM, TEST.
-//  Outputs: 2nd MCP23017 (0x26) or PCA9685 (0x40) in the dumb box, see config.h OUTPUT_CHIP.
+//  Outputs: 2nd MCP23017 (0x25, A1 bridged) or PCA9685 (0x40) in the dumb box, see config.h OUTPUT_CHIP.
 // =====================================================================
 #include <Arduino_GFX_Library.h>
 #include <Wire.h>
