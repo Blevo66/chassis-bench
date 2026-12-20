@@ -38,6 +38,8 @@ static const uint32_t DEBOUNCE_MS = 25;
 static const uint32_t PASS_FLASH_MS = 400;  // LIGHTS tap: how long the high beam flashes
 static const uint32_t LIGHTS_OFF_MS = 3000; // LIGHTS hold this long: headlight on (low) / off
 static const uint32_t TRIP_RESET_MS = 3000; // MODE hold this long on the TRIP page: reset trip A
+static const uint32_t SHUTDOWN_HOLD_MS = 6000; // MODE hold this long = SHUT DOWN (screen off, LiPo still charges).
+                                              // Wakes: shake it (then press any button to stay on), or unplug + replug the power.
 
 // ---- Wi-Fi firmware updates (see ota.h) ------------------------------------------
 // Hold MODE (or a finger on the screen) for ~2 s while switching on = UPDATE MODE.

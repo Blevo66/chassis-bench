@@ -482,6 +482,7 @@ static void saveTrips() {
 }
 
 static int pendingPage = 0;      // set by the MODE button, acted on in the loop
+static bool shutdownReq = false; // MODE held SHUTDOWN_HOLD_MS: acted on in sleepTick()
 static char lastEvent[48] = "press a button";   // shown on the TEST page and printed to Serial
 static uint32_t eventCount = 0;
 static void logEvent(const char *s) {
@@ -526,6 +527,10 @@ static void handleButtons() {
     if (e == 1) logEvent("MODE tap (does nothing yet)");
     else if (page == 1) modeWaiting = true;
     else { pendingPage = +1; logEvent("MODE hold = next page"); }
+  }
+  if (bMode.down && !shutdownReq && now - bMode.downMs >= SHUTDOWN_HOLD_MS) {
+    modeWaiting = false; shutdownReq = true;
+    logEvent("MODE hold 6 s = SHUT DOWN");
   }
   if (modeWaiting) {
     if (!bMode.down) { modeWaiting = false; pendingPage = +1; logEvent("MODE hold = next page"); }

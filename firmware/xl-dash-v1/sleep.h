@@ -13,6 +13,11 @@
 //     everything off (saves the LiPo). Then only bike power (or the PWR button on the
 //     board) brings it back. Off by default until tested: see config.h.
 //
+//   - Hold MODE for SHUTDOWN_HOLD_MS -> shuts down even with power plugged in (screen off,
+//     the power chip keeps charging the LiPo on its own). It stays off while that power
+//     stays plugged in. A shake wakes it for SHAKE_AWAKE_S (press any button then to keep
+//     it on properly); unplugging the power and plugging it back in turns it on as normal.
+//
 //  Hardware (from Waveshare's schematic, read as a netlist, so not 100% certain):
 //   motion sensor QMI8658 at I2C 0x6B, its INT1 pin -> ESP32 GPIO0.
 //   If INT1 isn't really on GPIO0, shake to wake won't work but everything else does.
@@ -27,6 +32,7 @@
 #define IMU_INT_PIN GPIO_NUM_0
 
 RTC_DATA_ATTR static uint32_t sleptS = 0;     // seconds asleep without bike power (survives deep sleep)
+RTC_DATA_ATTR static bool manualOff = false; // shut down with MODE: stay off while power stays plugged in
 static bool wokeByShake = false;
 static uint32_t lastActivityMs = 0, powerLostMs = 0;
 static bool imuOk = false;
@@ -93,7 +99,7 @@ static void allOutputsOff() {
 [[noreturn]] static void goToSleep(bool quick) {
   esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
   if (!quick) {
-    Serial.println("No bike power: going to sleep (shake to wake)");
+    Serial.println(manualOff ? "Shut down (MODE held): screen off, still charging" : "No bike power: going to sleep (shake to wake)");
     saveTrips();
     allOutputsOff();
     digitalWrite(PIN_BL, LOW);
@@ -124,7 +130,8 @@ static void sleepEarlyCheck() {
   Wire.setClock(I2C_HZ);
   imuFind();
   if (why == ESP_SLEEP_WAKEUP_TIMER) {
-    if (!bikePowerOn()) { sleptS += SLEEP_POLL_S; goToSleep(true); }
+    if (!bikePowerOn()) { manualOff = false; sleptS += SLEEP_POLL_S; goToSleep(true); }   // unplugged: next power-up wakes it
+    if (manualOff) goToSleep(true);                // shut down with MODE and still plugged in: stay off
   }
   wokeByShake = (why == ESP_SLEEP_WAKEUP_EXT0);
   sleptS = 0;
@@ -137,7 +144,9 @@ static void sleepEarlyCheck() {
 static void sleepTick(bool touched) {
   uint32_t now = millis();
   if (touched || S.btn) lastActivityMs = now;
-  if (S.supplyOn) { powerLostMs = 0; wokeByShake = false; return; }
+  if (shutdownReq) { shutdownReq = false; manualOff = true; goToSleep(false); }
+  if (manualOff && S.btn) { manualOff = false; wokeByShake = false; Serial.println("Button pressed: back on"); }
+  if (S.supplyOn && !manualOff) { powerLostMs = 0; wokeByShake = false; return; }
   if (powerLostMs == 0) powerLostMs = now;
   uint32_t idleMs = now - lastActivityMs;
   bool sleepNow = wokeByShake ? idleMs > SHAKE_AWAKE_S * 1000UL
@@ -147,5 +156,5 @@ static void sleepTick(bool touched) {
 
 #else
 static void sleepEarlyCheck() {}
-static void sleepTick(bool) {}
+static void sleepTick(bool) { if (shutdownReq) { shutdownReq = false; Serial.println("Shut down needs SLEEP_ENABLE 1 in config.h"); } }
 #endif

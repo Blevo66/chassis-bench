@@ -25,6 +25,8 @@ struct FakeSerial {
   void begin(int, int = 0, int = 0, int = 0) {}
   int available() { return 0; } int read() { return -1; }
   void println(const char *s) { fprintf(stderr, "%s\n", s); }
+  void print(const char *s) { fprintf(stderr, "%s", s); }
+  explicit operator bool() const { return true; }
   template <class... A> void printf(const char *f, A... a) { fprintf(stderr, f, a...); }
 };
 extern FakeSerial Serial, Serial1;
